@@ -1,0 +1,48 @@
+# ── Code-Switching LoRA Adapter Configuration ────────────────────────────────
+# Fine-tune LoRA adapter on base sentiment model for Hindi-English code-switching.
+# Uses PEFT library for parameter-efficient fine-tuning.
+
+model:
+  # Base model: the best fine-tuned sentiment model from main training
+  base_model: "models/best_checkpoint"  # Or HuggingFace model ID after upload
+  base_encoder: "l3cube-pune/hing-roberta"  # Alternative: use HingBERT as encoder
+
+lora:
+  rank: 16
+  alpha: 32
+  dropout: 0.1
+  target_modules: ["query", "value"]  # Apply LoRA to attention Q and V projections
+  bias: "none"
+  task_type: "SEQ_CLS"
+
+training:
+  per_device_train_batch_size: 16
+  gradient_accumulation_steps: 2  # Effective batch size = 32
+  per_device_eval_batch_size: 32
+  num_train_epochs: 5
+  learning_rate: 3.0e-4  # Higher LR for adapter training
+  weight_decay: 0.01
+  warmup_ratio: 0.1
+  fp16: true
+  max_seq_length: 128
+  seed: 42
+
+  save_strategy: "epoch"
+  evaluation_strategy: "epoch"
+  logging_steps: 50
+  save_total_limit: 2
+
+data:
+  # Code-switching specific data
+  train_datasets:
+    - "data/raw/sentimix/train.parquet"
+    - "data/raw/sail_2017"  # GitHub-cloned
+  val_dataset: "data/raw/sentimix/validation.parquet"
+  test_dataset: "data/raw/sentimix/test.parquet"
+
+mlflow:
+  experiment_name: "hingbert-lora-codeswitching"
+  tags:
+    model_type: "lora-adapter"
+    encoder: "hing-roberta"
+    task: "code-switching-sentiment"

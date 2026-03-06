@@ -1,0 +1,80 @@
+# ── Multi-Task Training Configuration ────────────────────────────────────────
+# XLM-RoBERTa base with sentiment + emotion heads.
+# Optimized for Kaggle T4 GPU (15 GB VRAM, 32 GB RAM).
+
+model:
+  encoder: "FacebookAI/xlm-roberta-base"
+  encoder_hidden_size: 768
+  sentiment_head:
+    hidden_size: 256
+    num_classes: 3  # positive, neutral, negative
+    dropout: 0.3
+  emotion_head:
+    hidden_size: 256
+    num_classes: 6  # 6 Ekman emotions
+    dropout: 0.3
+    activation: "sigmoid"  # Multi-label
+
+training:
+  # Batch settings (effective batch size = 32)
+  per_device_train_batch_size: 8
+  gradient_accumulation_steps: 4
+  per_device_eval_batch_size: 16
+
+  # Epochs and early stopping
+  num_train_epochs: 10
+  early_stopping_patience: 3
+  early_stopping_metric: "eval_sentiment_f1_weighted"
+
+  # Learning rates (discriminative)
+  encoder_learning_rate: 2.0e-5
+  head_learning_rate: 5.0e-4
+  weight_decay: 0.01
+  warmup_ratio: 0.1
+
+  # Gradual unfreezing
+  freeze_encoder_epochs: 2  # Freeze encoder for first 2 epochs
+
+  # Multi-task loss weighting
+  sentiment_loss_weight: 0.7  # alpha
+  emotion_loss_weight: 0.3    # 1 - alpha
+
+  # Precision and performance
+  fp16: true
+  max_seq_length: 128
+
+  # Checkpointing
+  save_strategy: "steps"
+  save_steps: 500
+  save_total_limit: 3
+  evaluation_strategy: "steps"
+  eval_steps: 500
+  logging_steps: 100
+
+  # Reproducibility
+  seed: 42
+  dataloader_num_workers: 2
+
+  # Kaggle-specific: save to Google Drive
+  checkpoint_dir: "/kaggle/working/checkpoints"
+  gdrive_checkpoint_dir: null  # Set to Google Drive path if needed
+
+data:
+  max_seq_length: 128
+  train_path: "data/processed/train.parquet"
+  val_path: "data/processed/val.parquet"
+  test_path: "data/processed/test.parquet"
+
+  # Class weighting for imbalance
+  use_class_weights: true
+  # Computed from training data; placeholder values:
+  sentiment_class_weights: null  # Auto-computed from data
+
+mlflow:
+  experiment_name: "xlm-roberta-multitask"
+  run_name: null  # Auto-generated if null
+  log_model: true
+  tags:
+    model_type: "multi-task"
+    encoder: "xlm-roberta-base"
+    task: "sentiment+emotion"

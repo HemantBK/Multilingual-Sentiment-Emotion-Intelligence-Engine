@@ -1,0 +1,160 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.backends._legacy:_Backend"
+
+[project]
+name = "multilingual-sentiment-pipeline"
+version = "0.1.0"
+description = "Production-grade multilingual sentiment and emotion analysis pipeline covering 5 languages + Hindi-English code-switching"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.11"
+authors = [{name = "Multilingual Sentiment Team"}]
+keywords = ["nlp", "sentiment-analysis", "multilingual", "transformers", "emotion-detection"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+
+dependencies = [
+    # Core ML & NLP
+    "torch>=2.1.0",
+    "transformers>=4.36.0",
+    "datasets>=2.16.0",
+    "evaluate>=0.4.0",
+    "peft>=0.7.0",
+    "optimum[onnxruntime]>=1.15.0",
+    "scikit-learn>=1.3.0",
+    "accelerate>=0.25.0",
+    "sentencepiece>=0.1.99",
+    "protobuf>=3.20.0",
+
+    # Data Processing
+    "pandas>=2.1.0",
+    "pyarrow>=14.0.0",
+    "emoji>=2.8.0",
+
+    # API & Serving
+    "fastapi>=0.108.0",
+    "uvicorn[standard]>=0.25.0",
+    "pydantic>=2.5.0",
+    "pydantic-settings>=2.1.0",
+    "slowapi>=0.1.9",
+
+    # Frontend
+    "gradio>=4.12.0",
+
+    # Experiment Tracking & MLOps
+    "mlflow>=2.9.0",
+    "dvc[gdrive]>=3.30.0",
+
+    # Data Validation
+    "great-expectations>=0.18.0",
+
+    # Visualization
+    "plotly>=5.18.0",
+    "matplotlib>=3.8.0",
+    "seaborn>=0.13.0",
+
+    # Bias & Fairness
+    "fairlearn>=0.10.0",
+
+    # Monitoring
+    "evidently>=0.4.0",
+
+    # Logging
+    "structlog>=23.2.0",
+
+    # Language Detection
+    "fasttext-wheel>=0.9.2",
+
+    # Utilities
+    "python-dotenv>=1.0.0",
+    "pyyaml>=6.0.1",
+    "tqdm>=4.66.0",
+    "requests>=2.31.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.4.0",
+    "pytest-cov>=4.1.0",
+    "pytest-asyncio>=0.23.0",
+    "httpx>=0.25.0",
+    "ruff>=0.1.9",
+    "mypy>=1.8.0",
+    "pre-commit>=3.6.0",
+    "ipykernel>=6.27.0",
+    "jupyter>=1.0.0",
+    "nbstripout>=0.6.1",
+]
+load-test = [
+    "locust>=2.20.0",
+]
+augmentation = [
+    "nlpaug>=1.1.11",
+]
+
+[project.urls]
+Repository = "https://github.com/yourusername/multilingual-sentiment-pipeline"
+Documentation = "https://github.com/yourusername/multilingual-sentiment-pipeline/tree/main/docs"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["src*"]
+
+# ── Ruff (linting + formatting) ──────────────────────────────────────────────
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # pyflakes
+    "I",   # isort
+    "N",   # pep8-naming
+    "UP",  # pyupgrade
+    "B",   # flake8-bugbear
+    "SIM", # flake8-simplify
+    "TCH", # flake8-type-checking
+    "RUF", # ruff-specific rules
+]
+ignore = [
+    "E501",   # line too long (handled by formatter)
+    "B008",   # do not perform function call in argument defaults (FastAPI Depends)
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["src"]
+
+# ── Pytest ───────────────────────────────────────────────────────────────────
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+addopts = [
+    "-v",
+    "--tb=short",
+    "--strict-markers",
+]
+markers = [
+    "slow: marks tests as slow (deselect with '-m \"not slow\"')",
+    "model: marks model behavioral tests",
+    "integration: marks integration tests",
+]
+
+# ── Mypy ─────────────────────────────────────────────────────────────────────
+[tool.mypy]
+python_version = "3.11"
+warn_return_any = true
+warn_unused_configs = true
+ignore_missing_imports = true
+check_untyped_defs = true

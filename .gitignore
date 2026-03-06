@@ -1,0 +1,97 @@
+# ── Python ────────────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+*.egg
+dist/
+build/
+.eggs/
+
+# ── Virtual environments ─────────────────────────────────────────────────────
+venv/
+.venv/
+env/
+.env
+
+# ── IDE ──────────────────────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# ── Jupyter notebooks ────────────────────────────────────────────────────────
+.ipynb_checkpoints/
+*.ipynb_checkpoints
+
+# ── Data (tracked by DVC, not git) ───────────────────────────────────────────
+data/raw/
+data/processed/
+data/features/
+data/feedback/
+!/data/.gitkeep
+!/data/catalog.yaml
+
+# ── Models (tracked by DVC or too large for git) ─────────────────────────────
+models/onnx/
+models/hinglish_adapter/
+models/best_checkpoint/
+*.onnx
+*.bin
+*.safetensors
+*.pt
+*.pth
+# Keep manifest for tracking
+!models/manifest.json
+
+# ── fastText model ───────────────────────────────────────────────────────────
+lid.176.bin
+lid.176.ftz
+
+# ── Logs ─────────────────────────────────────────────────────────────────────
+logs/
+*.log
+
+# ── MLflow ───────────────────────────────────────────────────────────────────
+mlruns/
+mlflow.db
+
+# ── DVC ──────────────────────────────────────────────────────────────────────
+/data/raw/*.dvc
+/data/processed/*.dvc
+# Keep .dvc config
+!.dvc/
+
+# ── Reports (generated, can be regenerated) ──────────────────────────────────
+reports/drift/*.html
+reports/confusion_matrices/*.png
+reports/evaluation_report.html
+
+# ── Coverage ─────────────────────────────────────────────────────────────────
+htmlcov/
+.coverage
+.coverage.*
+coverage.xml
+
+# ── Mypy ─────────────────────────────────────────────────────────────────────
+.mypy_cache/
+
+# ── Ruff ─────────────────────────────────────────────────────────────────────
+.ruff_cache/
+
+# ── Docker ───────────────────────────────────────────────────────────────────
+docker-compose.override.yml
+
+# ── Environment variables ────────────────────────────────────────────────────
+.env
+.env.local
+.env.production
+
+# ── OS ───────────────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini

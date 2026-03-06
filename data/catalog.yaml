@@ -1,0 +1,206 @@
+# Dataset Catalog
+# Central registry of all datasets used in this pipeline.
+# Every dataset is freely downloadable with no API key or credit card.
+
+version: "1.0"
+last_updated: "2026-03-06"
+
+# ── Sentiment Datasets ───────────────────────────────────────────────────────
+sentiment:
+  multilingual_sentiments:
+    huggingface_id: "tyqiangz/multilingual-sentiments"
+    languages: [en, hi, es, fr, ja]
+    size: "296K"
+    labels: [positive, neutral, negative]
+    domain: mixed
+    license: Apache-2.0
+    description: "Core multilingual base. 3K per language except 126K for Japanese."
+    priority: 1
+
+  tweet_sentiment_multi:
+    huggingface_id: "cardiffnlp/tweet_sentiment_multilingual"
+    languages: [en, hi, es, fr]
+    size: "24.3K"
+    labels: [negative, neutral, positive]
+    domain: twitter
+    license: Research
+    priority: 2
+
+  sentiment140:
+    huggingface_id: "stanfordnlp/sentiment140"
+    languages: [en]
+    size: "1.6M"
+    labels: [negative, positive]  # Binary, no neutral
+    domain: twitter
+    license: Research
+    priority: 3
+    notes: "English depth. Binary labels - consider using subset or mapping."
+
+  indic_sentiment:
+    huggingface_id: "ai4bharat/IndicSentiment"
+    languages: [hi]
+    size: "5K+"
+    labels: [positive, negative, neutral]
+    domain: product_reviews
+    license: CC-BY-4.0
+    priority: 3
+
+  allocine:
+    huggingface_id: "allocine"
+    languages: [fr]
+    size: "200K"
+    labels: [positive, negative]  # Binary
+    domain: movie_reviews
+    license: MIT
+    priority: 3
+
+  wrime:
+    huggingface_id: "shunk031/wrime"
+    languages: [ja]
+    size: "35-43K"
+    labels: [8 emotions + polarity]
+    domain: microblog
+    license: Research
+    priority: 2
+    notes: "Japanese depth. Provides both Plutchik emotions and sentiment polarity."
+
+  amazon_reviews_multi:
+    huggingface_id: "defunct-datasets/amazon_reviews_multi"
+    languages: [en, es, fr, ja]
+    size: "1.2M"
+    labels: [1, 2, 3, 4, 5]  # Star ratings -> map to 3-class
+    domain: product_reviews
+    license: Research (Amazon)
+    priority: 4
+    notes: "No Hindi. Map 1-2=neg, 3=neu, 4-5=pos."
+
+# ── Emotion Datasets ─────────────────────────────────────────────────────────
+emotion:
+  go_emotions:
+    huggingface_id: "google-research-datasets/go_emotions"
+    languages: [en]
+    size: "58K"
+    labels: "27 fine-grained emotions"
+    domain: reddit
+    license: Apache-2.0
+    priority: 1
+    notes: "Map 27 emotions to 6 Ekman classes."
+
+  brighter:
+    huggingface_id: "brighter-dataset/BRIGHTER-emotion-categories"
+    languages: [en, es, fr, hi]  # 28 languages total
+    size: "~100K"
+    labels: "6 Ekman emotions"
+    domain: mixed
+    license: Research (SemEval-2025)
+    priority: 1
+
+  multilingual_go_emotions:
+    huggingface_id: "AnasAlokla/multilingual_go_emotions"
+    languages: [fr, es]  # Machine-translated from English
+    size: "58K"
+    labels: "27 emotions"
+    domain: reddit (translated)
+    license: Apache-2.0
+    priority: 3
+
+  xed:
+    huggingface_id: "Helsinki-NLP/xed_en_fi"
+    languages: [en, fi]  # 30+ via projected annotations
+    size: varies
+    labels: "8 Plutchik emotions"
+    domain: movie_subtitles
+    license: CC-BY-4.0
+    priority: 4
+
+# ── Code-Switching Datasets ──────────────────────────────────────────────────
+code_switching:
+  sentimix:
+    huggingface_id: "RTT1/SentiMix"
+    github_fallback: "keshav22bansal/BAKSA_IITK"
+    languages: [hi-en]
+    size: "~20K"
+    labels: [positive, negative, neutral]
+    domain: twitter
+    license: Research (SemEval-2020)
+    priority: 1
+    notes: "Primary Hinglish dataset. Word-level LID tags available."
+
+  sail_2017:
+    github: "brajagopalcse/SAIL_CodeMixed-ICON-2017"
+    languages: [hi-en]
+    size: "~18K"
+    labels: [positive, negative, neutral]
+    domain: twitter
+    license: Research
+    priority: 2
+
+  gluecos:
+    github: "microsoft/GLUECoS"
+    languages: [hi-en]
+    size: varies
+    labels: [positive, negative, neutral]
+    domain: mixed
+    license: Research
+    priority: 3
+    notes: "Use download_data.sh from the repo."
+
+  ediref_semeval2024:
+    github: "LCS2-IIITD/EDiReF-SemEval2024"
+    languages: [hi-en]
+    size: "11.4K"
+    labels: "8 emotion classes"
+    domain: conversational
+    license: Research
+    priority: 4
+    notes: "Emotion (not sentiment) in code-mixed dialogue."
+
+# ── Pre-trained Models ───────────────────────────────────────────────────────
+models:
+  tier1_inference:
+    cardiffnlp_sentiment:
+      huggingface_id: "cardiffnlp/twitter-xlm-roberta-base-sentiment"
+      params: "278M"
+      languages: [en, hi, es, fr]  # JA via cross-lingual transfer
+      use: "Baseline + starting point for fine-tuning"
+
+    xlm_emo:
+      huggingface_id: "MilaNLProc/xlm-emo-t"
+      params: "278M"
+      languages: "19 languages"
+      use: "Emotion detection baseline"
+
+  tier2_finetuning:
+    xlm_roberta_base:
+      huggingface_id: "FacebookAI/xlm-roberta-base"
+      params: "278M"
+      vram: "4-5 GB (FP16)"
+      use: "Primary encoder for fine-tuning"
+
+    mdeberta_v3_base:
+      huggingface_id: "microsoft/mdeberta-v3-base"
+      params: "276M"
+      vram: "4-5 GB"
+      use: "Alternative encoder (often beats XLM-R on benchmarks)"
+
+  tier3_deployment:
+    distilbert_sentiment:
+      huggingface_id: "lxyuan/distilbert-base-multilingual-cased-sentiments-student"
+      params: "134M"
+      size: "540 MB"
+      use: "CPU-viable deployment fallback"
+
+  code_switching:
+    hingbert:
+      huggingface_id: "l3cube-pune/hing-bert"
+      params: "110M"
+      use: "Hinglish-specific encoder for LoRA adapter"
+    hing_roberta:
+      huggingface_id: "l3cube-pune/hing-roberta"
+      use: "Alternative Hinglish encoder"
+
+  language_detection:
+    fasttext_lid:
+      source: "https://dl.fbaipublicfiles.com/fasttext/supervised-models/lid.176.bin"
+      size: "~126 MB"
+      use: "Language identification (176 languages, <1ms)"

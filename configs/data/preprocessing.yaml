@@ -1,0 +1,79 @@
+# ── Data Preprocessing Configuration ──────────────────────────────────────────
+# Controls the cleaning, normalization, and splitting pipeline.
+
+text_cleaning:
+  # Token replacements
+  replace_urls: true
+  url_token: "[URL]"
+  replace_mentions: true
+  mention_token: "[USER]"
+
+  # Emoji handling: "keep", "remove", or "textify" (convert to text description)
+  emoji_mode: "keep"
+
+  # HTML and encoding
+  decode_html_entities: true
+
+  # Unicode normalization form: "NFC", "NFKC", or null
+  unicode_normalization: "NFKC"
+
+  # Whitespace
+  normalize_whitespace: true
+  strip_text: true
+
+  # Filtering
+  min_token_count: 3  # Remove texts shorter than this after cleaning
+  max_char_length: 1000
+
+deduplication:
+  remove_exact_duplicates: true
+  remove_near_duplicates: true
+  near_duplicate_threshold: 0.85  # Jaccard similarity via MinHash
+
+language_validation:
+  # Remove samples where fastText LID disagrees with expected language
+  enable: true
+  confidence_threshold: 0.5  # Only flag if LID confidence > this
+  # Don't filter code-switching datasets
+  skip_for_code_switched: true
+
+label_mapping:
+  # Sentiment: all mapped to 0=neg, 1=neu, 2=pos
+  sentiment:
+    # Star ratings (1-5)
+    star_to_3class:
+      1: 0  # negative
+      2: 0  # negative
+      3: 1  # neutral
+      4: 2  # positive
+      5: 2  # positive
+    # Binary datasets (no neutral)
+    binary_to_3class:
+      0: 0  # negative
+      1: 2  # positive
+    # Sentiment140-specific (0=neg, 4=pos)
+    sentiment140:
+      0: 0   # negative
+      4: 2   # positive
+
+  # Emotions: GoEmotions 27 -> 6 Ekman (defined in dataset_registry.py)
+
+splitting:
+  train_ratio: 0.8
+  val_ratio: 0.1
+  test_ratio: 0.1
+  stratify_by: ["language", "sentiment_label"]  # Stratified split
+  seed: 42
+  # Verify no cross-split text leakage
+  verify_no_leakage: true
+
+output:
+  format: "parquet"
+  compression: "snappy"
+  output_dir: "data/processed"
+  files:
+    train: "train.parquet"
+    val: "val.parquet"
+    test: "test.parquet"
+    label_maps: "label_maps.json"
+    stats: "stats.json"
